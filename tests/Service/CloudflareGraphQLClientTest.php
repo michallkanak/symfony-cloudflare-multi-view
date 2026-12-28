@@ -4,6 +4,7 @@ namespace Michallkanak\SymfonyCloudflareMultiView\Tests\Service;
 
 use Michallkanak\SymfonyCloudflareMultiView\Service\CloudflareGraphQLClient;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -14,18 +15,19 @@ class CloudflareGraphQLClientTest extends TestCase
 {
     /** @var HttpClientInterface&MockObject */
     private $httpClient;
-    /** @var TranslatorInterface&MockObject */
+    /** @var TranslatorInterface&Stub */
     private $translator;
 
     protected function setUp(): void
     {
         $this->httpClient = $this->createMock(HttpClientInterface::class);
-        $this->translator = $this->createMock(TranslatorInterface::class);
+        $this->translator = $this->createStub(TranslatorInterface::class);
+        $this->translator->method('trans')->willReturnArgument(0);
     }
 
     public function testQueryReturnsDataSuccessfully(): void
     {
-        $response = $this->createMock(ResponseInterface::class);
+        $response = $this->createStub(ResponseInterface::class);
 
         $response->method('getStatusCode')->willReturn(200);
         $response->method('toArray')->willReturn([
@@ -44,14 +46,14 @@ class CloudflareGraphQLClientTest extends TestCase
 
     public function testQueryThrowsExceptionOnGraphqlError(): void
     {
-        $response = $this->createMock(ResponseInterface::class);
+        $response = $this->createStub(ResponseInterface::class);
 
         $response->method('getStatusCode')->willReturn(200);
         $response->method('toArray')->willReturn([
             'errors' => [['message' => 'GraphQL parse error']],
         ]);
 
-        $this->httpClient->method('request')->willReturn($response);
+        $this->httpClient->expects($this->once())->method('request')->willReturn($response);
 
         $client = new CloudflareGraphQLClient($this->httpClient, 'fake-token', $this->translator);
 
@@ -63,11 +65,11 @@ class CloudflareGraphQLClientTest extends TestCase
 
     public function testRateLimitTriggersSleepAndRetry(): void
     {
-        $rateLimitResponse = $this->createMock(ResponseInterface::class);
+        $rateLimitResponse = $this->createStub(ResponseInterface::class);
         $rateLimitResponse->method('getStatusCode')->willReturn(429);
         $rateLimitResponse->method('getHeaders')->willReturn(['retry-after' => ['0']]); // '0' seconds so the test does not sleep
 
-        $successResponse = $this->createMock(ResponseInterface::class);
+        $successResponse = $this->createStub(ResponseInterface::class);
         $successResponse->method('getStatusCode')->willReturn(200);
         $successResponse->method('toArray')->willReturn([
             'data' => ['ok' => true],

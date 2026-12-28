@@ -8,29 +8,29 @@ use Michallkanak\SymfonyCloudflareMultiView\Entity\CfMultiViewDomain;
 use Michallkanak\SymfonyCloudflareMultiView\Repository\CfMultiViewDomainRepository;
 use Michallkanak\SymfonyCloudflareMultiView\Repository\CfMultiViewTrafficStatRepository;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 class DeleteAccountCommandTest extends TestCase
 {
-    /** @var CfMultiViewDomainRepository&MockObject */
+    /** @var CfMultiViewDomainRepository&Stub */
     private $domainRepository;
     /** @var CfMultiViewTrafficStatRepository&MockObject */
     private $statRepository;
     /** @var EntityManagerInterface&MockObject */
     private $entityManager;
-    /** @var TranslatorInterface&MockObject */
+    /** @var TranslatorInterface&Stub */
     private $translator;
     private CommandTester $commandTester;
 
     protected function setUp(): void
     {
-        $this->domainRepository = $this->createMock(CfMultiViewDomainRepository::class);
+        $this->domainRepository = $this->createStub(CfMultiViewDomainRepository::class);
         $this->statRepository = $this->createMock(CfMultiViewTrafficStatRepository::class);
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
-        $this->translator = $this->createMock(TranslatorInterface::class);
+        $this->translator = $this->createStub(TranslatorInterface::class);
         $this->translator->method('trans')->willReturnArgument(0);
 
         $command = new DeleteAccountCommand(
@@ -40,14 +40,14 @@ class DeleteAccountCommandTest extends TestCase
             $this->translator
         );
 
-        $application = new Application();
-        $application->add($command);
-
-        $this->commandTester = new CommandTester($application->find('cf-multi-view:delete-account'));
+        $this->commandTester = new CommandTester($command);
     }
 
     public function testExecuteAbortsIfAccountNotFound(): void
     {
+        $this->statRepository->expects($this->never())->method('deleteByAccountName');
+        $this->entityManager->expects($this->never())->method('remove');
+
         $this->domainRepository->method('findBy')->willReturn([]);
 
         $this->commandTester->execute(['--name' => 'NonExistent']);

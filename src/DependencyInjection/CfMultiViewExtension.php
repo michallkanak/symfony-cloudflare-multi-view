@@ -9,6 +9,9 @@ use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 
 class CfMultiViewExtension extends Extension
 {
+    /**
+     * @param array<array<string, mixed>> $configs
+     */
     public function load(array $configs, ContainerBuilder $container): void
     {
         $configuration = new Configuration();

@@ -11,8 +11,8 @@ use Michallkanak\SymfonyCloudflareMultiView\Repository\CfMultiViewTrafficStatRep
 use Michallkanak\SymfonyCloudflareMultiView\Service\CloudflareAccountRegistry;
 use Michallkanak\SymfonyCloudflareMultiView\Service\CloudflareGraphQLClient;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -20,23 +20,23 @@ class SyncStatsCommandTest extends TestCase
 {
     /** @var CloudflareAccountRegistry&MockObject */
     private $accountRegistry;
-    /** @var CfMultiViewDomainRepository&MockObject */
+    /** @var CfMultiViewDomainRepository&Stub */
     private $domainRepository;
     /** @var EntityManagerInterface&MockObject */
     private $entityManager;
-    /** @var TranslatorInterface&MockObject */
+    /** @var TranslatorInterface&Stub */
     private $translator;
-    /** @var CloudflareGraphQLClient&MockObject */
+    /** @var CloudflareGraphQLClient&Stub */
     private $client;
     private CommandTester $commandTester;
 
     protected function setUp(): void
     {
         $this->accountRegistry = $this->createMock(CloudflareAccountRegistry::class);
-        $this->domainRepository = $this->createMock(CfMultiViewDomainRepository::class);
+        $this->domainRepository = $this->createStub(CfMultiViewDomainRepository::class);
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
-        $this->translator = $this->createMock(TranslatorInterface::class);
-        $this->client = $this->createMock(CloudflareGraphQLClient::class);
+        $this->translator = $this->createStub(TranslatorInterface::class);
+        $this->client = $this->createStub(CloudflareGraphQLClient::class);
 
         $this->translator->method('trans')->willReturnArgument(0);
 
@@ -47,16 +47,13 @@ class SyncStatsCommandTest extends TestCase
             $this->translator
         );
 
-        $application = new Application();
-        $application->add($command);
-
-        $this->commandTester = new CommandTester($application->find('cf-multi-view:sync-stats'));
+        $this->commandTester = new CommandTester($command);
     }
 
     public function testExecuteSuccess(): void
     {
         $this->accountRegistry->method('getAccountNames')->willReturn(['Account 1']);
-        $this->accountRegistry->method('getClient')->with('Account 1')->willReturn($this->client);
+        $this->accountRegistry->expects($this->once())->method('getClient')->with('Account 1')->willReturn($this->client);
 
         $domain = new CfMultiViewDomain();
         $domain->setZoneId('zone-1')->setAccountName('Account 1');
@@ -86,7 +83,7 @@ class SyncStatsCommandTest extends TestCase
             'rateLimitReset' => time() + 3600,
         ]);
 
-        $statRepo = $this->createMock(CfMultiViewTrafficStatRepository::class);
+        $statRepo = $this->createStub(CfMultiViewTrafficStatRepository::class);
         $statRepo->method('findOneBy')->willReturn(null);
         $this->entityManager->method('getRepository')->with(CfMultiViewTrafficStat::class)->willReturn($statRepo);
 
@@ -106,6 +103,9 @@ class SyncStatsCommandTest extends TestCase
 
     public function testExecuteWithInvalidPeriod(): void
     {
+        $this->accountRegistry->expects($this->never())->method('getClient');
+        $this->entityManager->expects($this->never())->method('persist');
+
         $this->commandTester->execute(['--period' => 'invalid']);
 
         $output = $this->commandTester->getDisplay();

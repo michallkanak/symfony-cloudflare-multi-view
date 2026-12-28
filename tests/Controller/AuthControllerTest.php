@@ -3,7 +3,7 @@
 namespace Michallkanak\SymfonyCloudflareMultiView\Tests\Controller;
 
 use Michallkanak\SymfonyCloudflareMultiView\Controller\AuthController;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -13,27 +13,28 @@ use Twig\Environment as TwigEnvironment;
 
 class AuthControllerTest extends TestCase
 {
-    private TwigEnvironment&MockObject $twig;
-    private RouterInterface&MockObject $router;
-    private TranslatorInterface&MockObject $translator;
+    private TwigEnvironment&Stub $twig;
+    private RouterInterface&Stub $router;
+    private TranslatorInterface&Stub $translator;
 
     protected function setUp(): void
     {
-        $this->twig = $this->createMock(TwigEnvironment::class);
-        $this->router = $this->createMock(RouterInterface::class);
-        $this->translator = $this->createMock(TranslatorInterface::class);
+        $this->twig = $this->createStub(TwigEnvironment::class);
+        $this->router = $this->createStub(RouterInterface::class);
+        $this->translator = $this->createStub(TranslatorInterface::class);
     }
 
     public function testRedirectsToDashboardWhenSecurityDisabled(): void
     {
-        $this->router->method('generate')
+        $router = $this->createMock(RouterInterface::class);
+        $router->expects($this->once())->method('generate')
             ->with('cf_multi_view_dashboard')
             ->willReturn('/dashboard');
 
         $controller = new AuthController(
             'password',
             $this->twig,
-            $this->router,
+            $router,
             $this->translator,
             false // secureDashboard = false
         );

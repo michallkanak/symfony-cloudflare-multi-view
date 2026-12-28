@@ -5,7 +5,6 @@ namespace Michallkanak\SymfonyCloudflareMultiView\Controller;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
@@ -24,7 +23,6 @@ class AuthController
     ) {
     }
 
-    #[Route('/cloudflare-stats/login', name: 'cf_multi_view_login', methods: ['GET', 'POST'])]
     public function login(Request $request): Response
     {
         // Automatically redirect to dashboard if security is disabled
@@ -69,7 +67,6 @@ class AuthController
         return new Response($html);
     }
 
-    #[Route('/cloudflare-stats/logout', name: 'cf_multi_view_logout', methods: ['GET'])]
     public function logout(Request $request): Response
     {
         $request->getSession()->remove('cf_dashboard_authenticated');

@@ -8,11 +8,6 @@ use Michallkanak\SymfonyCloudflareMultiView\Entity\CfMultiViewDomain;
 
 /**
  * @extends ServiceEntityRepository<CfMultiViewDomain>
- *
- * @method CfMultiViewDomain|null find($id, $lockMode = null, $lockVersion = null)
- * @method CfMultiViewDomain|null findOneBy(array $criteria, array $orderBy = null)
- * @method CfMultiViewDomain[]    findAll()
- * @method CfMultiViewDomain[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
  */
 class CfMultiViewDomainRepository extends ServiceEntityRepository
 {

@@ -7,8 +7,8 @@ use Michallkanak\SymfonyCloudflareMultiView\Command\FetchDomainsCommand;
 use Michallkanak\SymfonyCloudflareMultiView\Repository\CfMultiViewDomainRepository;
 use Michallkanak\SymfonyCloudflareMultiView\Service\CloudflareAccountRegistry;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
@@ -17,23 +17,23 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 class FetchDomainsCommandTest extends TestCase
 {
     private MockHttpClient $httpClient;
-    /** @var CloudflareAccountRegistry&MockObject */
+    /** @var CloudflareAccountRegistry&Stub */
     private $accountRegistry;
-    /** @var CfMultiViewDomainRepository&MockObject */
+    /** @var CfMultiViewDomainRepository&Stub */
     private $domainRepository;
     /** @var EntityManagerInterface&MockObject */
     private $entityManager;
-    /** @var TranslatorInterface&MockObject */
+    /** @var TranslatorInterface&Stub */
     private $translator;
     private CommandTester $commandTester;
 
     protected function setUp(): void
     {
         $this->httpClient = new MockHttpClient();
-        $this->accountRegistry = $this->createMock(CloudflareAccountRegistry::class);
-        $this->domainRepository = $this->createMock(CfMultiViewDomainRepository::class);
+        $this->accountRegistry = $this->createStub(CloudflareAccountRegistry::class);
+        $this->domainRepository = $this->createStub(CfMultiViewDomainRepository::class);
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
-        $this->translator = $this->createMock(TranslatorInterface::class);
+        $this->translator = $this->createStub(TranslatorInterface::class);
 
         $this->translator->method('trans')->willReturnArgument(0);
 
@@ -45,10 +45,7 @@ class FetchDomainsCommandTest extends TestCase
             $this->translator
         );
 
-        $application = new Application();
-        $application->add($command);
-
-        $this->commandTester = new CommandTester($application->find('cf-multi-view:fetch-domains'));
+        $this->commandTester = new CommandTester($command);
     }
 
     public function testExecuteSuccess(): void
@@ -85,6 +82,8 @@ class FetchDomainsCommandTest extends TestCase
 
     public function testExecuteWithMissingAccount(): void
     {
+        $this->entityManager->expects($this->never())->method('persist');
+
         $this->accountRegistry->method('getAccountsConfig')->willReturn([
             ['name' => 'Existing', 'token' => 'token'],
         ]);

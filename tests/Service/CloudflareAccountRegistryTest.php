@@ -15,8 +15,8 @@ class CloudflareAccountRegistryTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->httpClient = $this->createMock(HttpClientInterface::class);
-        $this->translator = $this->createMock(TranslatorInterface::class);
+        $this->httpClient = $this->createStub(HttpClientInterface::class);
+        $this->translator = $this->createStub(TranslatorInterface::class);
     }
 
     public function testInitializationAndGetters(): void

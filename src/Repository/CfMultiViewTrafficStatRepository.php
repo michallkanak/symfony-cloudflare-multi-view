@@ -8,11 +8,6 @@ use Michallkanak\SymfonyCloudflareMultiView\Entity\CfMultiViewTrafficStat;
 
 /**
  * @extends ServiceEntityRepository<CfMultiViewTrafficStat>
- *
- * @method CfMultiViewTrafficStat|null find($id, $lockMode = null, $lockVersion = null)
- * @method CfMultiViewTrafficStat|null findOneBy(array $criteria, array $orderBy = null)
- * @method CfMultiViewTrafficStat[]    findAll()
- * @method CfMultiViewTrafficStat[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
  */
 class CfMultiViewTrafficStatRepository extends ServiceEntityRepository
 {

@@ -4,7 +4,7 @@
 [![PHPStan](https://img.shields.io/badge/PHPStan-level%208-brightgreen.svg)](https://phpstan.org/)
 [![Code Style](https://img.shields.io/badge/code%20style-PHP--CS--Fixer-orange.svg)](https://cs.symfony.com/)
 [![Packagist Version](https://img.shields.io/packagist/v/michallkanak/symfony-cloudflare-multi-view.svg)](https://packagist.org/packages/michallkanak/symfony-cloudflare-multi-view)
-[![Symfony Version](https://img.shields.io/badge/Symfony-5.4%20%7C%206.x%20%7C%207.x-blue.svg)](https://symfony.com/)
+[![Symfony Version](https://img.shields.io/badge/Symfony-5.4%20%7C%206.x%20%7C%207.x%20%7C%208.x-blue.svg)](https://symfony.com/)
 [![PHP Version](https://img.shields.io/badge/PHP-8.1%2B-purple.svg)](https://www.php.net/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -80,6 +80,8 @@ cf_multi_view:
 
 If you have admin panel in your symfony application, you can add this route to your admin panel routes.
 
+Import the bundle route file as shown above to keep the dashboard, login and logout routes available on all supported Symfony versions.
+
 ## Usage & Commands
 
 ### 1. Domain Discovery
@@ -148,9 +150,13 @@ php bin/console cf-multi-view:delete-account --name="Staging Account" --force
 
 ## Requirements
 
-- PHP 8.1+
-- Symfony 5.4+
-- Doctrine ORM
+| Symfony | Minimum PHP |
+| ------- | ----------- |
+| 5.4, 6.x | 8.1 |
+| 7.x | 8.2 |
+| 8.x | 8.4 |
+
+- Doctrine ORM 2.14+ or 3.x. On Symfony 8, use DoctrineBundle 3.x in the host application.
 - Cloudflare API Token with the following permissions:
   - `Zone.Zone: Read`
   - `Zone.Analytics: Read`
@@ -180,6 +186,19 @@ The dashboard is protected by a password defined in your configuration. By defau
 ### Advanced IP Protection (Optional)
 
 If you require IP-level protection (e.g., blocking an IP address after 5 failed attempts), we recommend using the standard Symfony `rate-limiter` component in your main application and targeting the `cf_multi_view_login` route.
+
+## Development
+
+```bash
+composer update
+vendor/bin/phpunit
+vendor/bin/phpstan analyse
+vendor/bin/php-cs-fixer fix --dry-run --diff
+```
+
+Composer selects PHPUnit 10.5 on PHP 8.1, 11.5 on PHP 8.2 and 12.5 on newer PHP versions. The tests use mocked Cloudflare responses and do not need API credentials.
+
+The dashboard loads Chart.js 4.6.4 and Alpine.js 3.17.6 from jsDelivr.
 
 ## Contributing
 

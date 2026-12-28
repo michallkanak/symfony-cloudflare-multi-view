@@ -1,3 +1,14 @@
-cf_multi_view:
-    resource: '../../Controller/'
-    type: attribute
+cf_multi_view_dashboard:
+    path: /cloudflare-stats
+    controller: Michallkanak\SymfonyCloudflareMultiView\Controller\DashboardController::index
+    methods: [GET]
+
+cf_multi_view_login:
+    path: /cloudflare-stats/login
+    controller: Michallkanak\SymfonyCloudflareMultiView\Controller\AuthController::login
+    methods: [GET, POST]
+
+cf_multi_view_logout:
+    path: /cloudflare-stats/logout
+    controller: Michallkanak\SymfonyCloudflareMultiView\Controller\AuthController::logout
+    methods: [GET]

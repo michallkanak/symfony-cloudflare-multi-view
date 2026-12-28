@@ -4,32 +4,28 @@ namespace Michallkanak\SymfonyCloudflareMultiView\Tests\Command;
 
 use Michallkanak\SymfonyCloudflareMultiView\Command\PurgeStatsCommand;
 use Michallkanak\SymfonyCloudflareMultiView\Repository\CfMultiViewTrafficStatRepository;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 class PurgeStatsCommandTest extends TestCase
 {
-    /** @var CfMultiViewTrafficStatRepository&MockObject */
+    /** @var CfMultiViewTrafficStatRepository&Stub */
     private $statRepository;
-    /** @var TranslatorInterface&MockObject */
+    /** @var TranslatorInterface&Stub */
     private $translator;
     private CommandTester $commandTester;
 
     protected function setUp(): void
     {
-        $this->statRepository = $this->createMock(CfMultiViewTrafficStatRepository::class);
-        $this->translator = $this->createMock(TranslatorInterface::class);
+        $this->statRepository = $this->createStub(CfMultiViewTrafficStatRepository::class);
+        $this->translator = $this->createStub(TranslatorInterface::class);
         $this->translator->method('trans')->willReturnArgument(0);
 
         $command = new PurgeStatsCommand($this->statRepository, $this->translator);
 
-        $application = new Application();
-        $application->add($command);
-
-        $this->commandTester = new CommandTester($application->find('cf-multi-view:purge-stats'));
+        $this->commandTester = new CommandTester($command);
     }
 
     public function testExecuteAbortsWhenNoRecordsFound(): void

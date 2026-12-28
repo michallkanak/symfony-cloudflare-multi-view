@@ -14,6 +14,10 @@ services:
       - "../../Entity/"
       - "../../Tests/"
 
+  Michallkanak\SymfonyCloudflareMultiView\Controller\:
+    resource: "../../Controller/"
+    tags: ["controller.service_arguments"]
+
   Michallkanak\SymfonyCloudflareMultiView\Service\CloudflareAccountRegistry:
     arguments:
       $accounts: "%cf_multi_view.accounts%"

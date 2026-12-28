@@ -19,9 +19,8 @@ class CfMultiViewAuthListenerTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->router = $this->createMock(RouterInterface::class);
+        $this->router = $this->createStub(RouterInterface::class);
         $this->router->method('generate')
-             ->with('cf_multi_view_login')
              ->willReturn('/cloudflare-stats/login');
 
         $this->listener = new CfMultiViewAuthListener($this->router);
@@ -71,13 +70,8 @@ class CfMultiViewAuthListenerTest extends TestCase
 
     private function createRequestEvent(Request $request): RequestEvent
     {
-        $kernel = $this->createMock(HttpKernelInterface::class);
+        $kernel = $this->createStub(HttpKernelInterface::class);
 
-        // Backwards compatibility with Symfony 5.4 - HttpKernelInterface::MAIN_REQUEST
-        $requestType = defined(HttpKernelInterface::class.'::MAIN_REQUEST')
-            ? HttpKernelInterface::MAIN_REQUEST
-            : 1;
-
-        return new RequestEvent($kernel, $request, $requestType);
+        return new RequestEvent($kernel, $request, HttpKernelInterface::MAIN_REQUEST);
     }
 }
